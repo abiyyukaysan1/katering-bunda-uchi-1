@@ -68,7 +68,7 @@ if 'chat_history' not in st.session_state:
 st.sidebar.markdown("---")
 pilihan_halaman = st.sidebar.radio(
     "Pilih Antarmuka / Role:",
-    ["Dashboard Internal (Bunda Uchi)", "Simulasi WhatsApp Chatbot (Pelanggan)"]
+    ["Dashboard Internal (Bunda Uchi)", "AI Social Media Content Ideator", "Simulasi WhatsApp Chatbot (Pelanggan)"]
 )
 
 if st.sidebar.button("🔄 Reset Data ke Default"):
@@ -108,7 +108,7 @@ if pilihan_halaman == "Dashboard Internal (Bunda Uchi)":
 
     st.markdown("---")
     
-    # 🤖 INOVASI AI ANALYTICS MODULE
+    # INOVASI AI ANALYTICS MODULE
     st.subheader("🧠 AI Business Insights & Operational Analytics")
     
     if st.session_state.ledger_keuangan:
@@ -145,7 +145,64 @@ if pilihan_halaman == "Dashboard Internal (Bunda Uchi)":
         st.info("Belum ada transaksi masuk.")
 
 # ===================================================================
-# INTERFACES 2: SIMULASI CHATBOT WITH 4 AI INNOVATIONS
+# INTERFACES 2: AI SOCIAL MEDIA CONTENT IDEATOR (FITUR INOVASI BARU)
+# ===================================================================
+elif pilihan_halaman == "AI Social Media Content Ideator":
+    st.title("📱 AI Social Media Content Ideator")
+    st.write("Ubah menu katering harian menjadi ide konten kreatif otomatis untuk Instagram, TikTok, dan Facebook.")
+    st.markdown("---")
+
+    api_key_aktif = api_key_input if api_key_input else st.secrets.get("GEMINI_API_KEY", "")
+
+    if not api_key_aktif:
+        st.warning("⚠️ Kunci AI tidak ditemukan. Silakan masukkan Gemini API Key Anda di sidebar terlebih dahulu untuk menggunakan generator konten.")
+    else:
+        st.subheader("🤖 Pilih Menu Utama untuk Dijadikan Konten Hari Ini")
+        menu_konten = st.selectbox("Pilih Menu Bisnis:", list(st.session_state.menu_stok.keys()))
+        
+        # Ambil ulasan positif dari database jika ada untuk dijadikan bahan testimoni sosmed
+        ulasan_konteks = "Mba Uchi, kateringnya kemarin enak banget, bersih, dan rasanya pas di lidah keluarga!"
+        if st.session_state.ledger_keuangan:
+            pelanggan_aktif = list(set([t['Pelanggan'] for t in st.session_state.ledger_keuangan]))
+            if pelanggan_aktif:
+                ulasan_konteks = f"Pesanan dari Kak {pelanggan_aktif[0]} kemarin habis bis tanpa sisa dan sangat puas!"
+
+        if st.button("✨ Generate Ide Konten Pemasaran"):
+            with st.spinner("AI sedang merancang strategi konten kreatif media sosial Anda..."):
+                try:
+                    from google import genai
+                    from google.genai import types
+                    client = genai.Client(api_key=api_key_aktif)
+
+                    prompt_marketing = f"""
+                    Anda adalah seorang Ahli Strategi Konten Digital Senior dan Copywriter Khusus UMKM Kuliner.
+                    Bantu katering rumahan 'CATERING BUNDA UCHI' untuk membuat ide konten promosi harian.
+                    
+                    Menu Utama Hari Ini: {menu_konten}
+                    Keunggulan Utama Bisnis: 100% Sehat, Higienis, dan Dimasak Murni TANPA MSG (Bebas Micin). Pengalaman masak 13 tahun.
+                    Konteks Ulasan Pelanggan: {ulasan_konteks}
+                    
+                    Berikan output rencana konten terstruktur dalam bentuk teks markdown yang rapi untuk 3 platform:
+                    1. TIKTOK & REELS (Berikan ide video pendek 15 detik, konsep hook visual, skrip per detik, dan ide teks di layar).
+                    2. INSTAGRAM FEED (Berikan instruksi gaya foto produk estetik, visual teks testimoni, dan takarir/caption penjualan beserta hashtag relevan).
+                    3. FACEBOOK STATUS (Berikan caption soft-selling yang menyentuh sisi emosional ibu rumah tangga/pekerja kantor, menggunakan gaya bahasa bercerita/storytelling yang hangat kekeluargaan).
+                    
+                    Gunakan emoji yang menarik dan struktur yang scannable (mudah dibaca).
+                    """
+
+                    response = client.models.generate_content(
+                        model='gemini-2.5-flash',
+                        contents=prompt_marketing
+                    )
+
+                    st.success("🎉 Inspirasi Konten Berhasil Dibuat!")
+                    st.markdown(response.text)
+
+                except Exception as e:
+                    st.error(f"🤖 Gagal memicu AI Marketing Assistant. Error: {str(e)}")
+
+# ===================================================================
+# INTERFACES 3: SIMULASI CHATBOT WITH 4 AI INNOVATIONS
 # ===================================================================
 elif pilihan_halaman == "Simulasi WhatsApp Chatbot (Pelanggan)":
     st.title("💬 WhatsApp AI Assistant - CATERING BUNDA UCHI")
